@@ -162,18 +162,19 @@ function checkSymbol(symbol: string): void {
   }
 }
 
-// ── Wire: fire check on EVERY Bybit tick ─────────────────────────────────────
-priceBus.on("tick", (symbol: string) => {
-  checkSymbol(symbol);
-});
-
-// ── Wire: fire check on EVERY Binance tick ───────────────────────────────────
-binanceBus.on("tick", (tick: { symbol: string }) => {
-  checkSymbol(tick.symbol);
-});
-
 // ── Startup ───────────────────────────────────────────────────────────────────
 export function startDualHeartbeat(symbols?: string[]): void {
+  // Wire listeners here (not at module top level) to avoid circular-import
+  // deadlock: oracleLag → dualHeartbeat → priceBus (undefined until oracleLag
+  // finishes initialising). Moving them into the explicit start call is safe
+  // because startDualHeartbeat() is always called after all modules are loaded.
+  priceBus.on("tick", (symbol: string) => {
+    checkSymbol(symbol);
+  });
+  binanceBus.on("tick", (tick: { symbol: string }) => {
+    checkSymbol(tick.symbol);
+  });
+
   startBinanceFeed(symbols);
   logger.info(
     {

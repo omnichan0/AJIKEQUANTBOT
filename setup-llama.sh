@@ -79,7 +79,7 @@ if [ ! -d "$LLAMA_DIR" ]; then
   git clone https://github.com/ggerganov/llama.cpp "$LLAMA_DIR"
 else
   echo "[1/4] llama.cpp already cloned, pulling latest..."
-  cd "$LLAMA_DIR" && git pull --rebase
+  cd "$LLAMA_DIR" && git pull --rebase origin master || git pull --rebase origin main || true
 fi
 
 # Step 2: Compile (pure C++, one time)

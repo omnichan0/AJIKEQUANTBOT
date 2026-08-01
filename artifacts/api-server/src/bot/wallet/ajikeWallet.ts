@@ -50,7 +50,7 @@ import { getSettingRaw, setSettingRaw } from "../../lib/settings";
 import { HDNodeWallet, Mnemonic }  from "ethers";
 import { generateMnemonic, mnemonicToSeedSync } from "@scure/bip39";
 // @ts-ignore — subpath export resolves at runtime; skipLibCheck handles types
-import { wordlist }                          from "@scure/bip39/wordlists/english";
+import { wordlist }                          from "@scure/bip39/wordlists/english.js";
 import { HDKey }                             from "@scure/bip32";
 import { ed25519 }                           from "@noble/curves/ed25519.js";
 import { createHash, createCipheriv, createDecipheriv, randomBytes } from "node:crypto";

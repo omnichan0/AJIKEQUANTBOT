@@ -72819,6 +72819,12 @@ function checkSymbol(symbol2) {
   }
 }
 function startDualHeartbeat(symbols) {
+  priceBus.on("tick", (symbol2) => {
+    checkSymbol(symbol2);
+  });
+  binanceBus.on("tick", (tick) => {
+    checkSymbol(tick.symbol);
+  });
   startBinanceFeed(symbols);
   logger.info(
     {
@@ -72856,12 +72862,6 @@ var init_dualHeartbeat = __esm({
     ];
     lastFired2 = /* @__PURE__ */ new Map();
     SIGNAL_COOLDOWN_MS2 = parseInt(process.env["DUAL_SIGNAL_COOLDOWN_MS"] ?? "200");
-    priceBus.on("tick", (symbol2) => {
-      checkSymbol(symbol2);
-    });
-    binanceBus.on("tick", (tick) => {
-      checkSymbol(tick.symbol);
-    });
   }
 });
 
@@ -75816,7 +75816,7 @@ __export(ajikeWallet_exports, {
 });
 import { HDNodeWallet as HDNodeWallet2, Mnemonic as Mnemonic2 } from "ethers";
 import { generateMnemonic, mnemonicToSeedSync as mnemonicToSeedSync2 } from "@scure/bip39";
-import { wordlist } from "@scure/bip39/wordlists/english";
+import { wordlist } from "@scure/bip39/wordlists/english.js";
 import { HDKey as HDKey2 } from "@scure/bip32";
 import { ed25519 as ed255192 } from "@noble/curves/ed25519.js";
 import { createHash as createHash2, createCipheriv as createCipheriv2, createDecipheriv as createDecipheriv2, randomBytes as randomBytes4 } from "node:crypto";
