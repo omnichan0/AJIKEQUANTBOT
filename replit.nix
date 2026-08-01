@@ -1,7 +1,6 @@
 { pkgs }: {
   deps = [
-    pkgs.aria
-    pkgs.nodejs_24
+    pkgs.aria2
     pkgs.python3
     pkgs.python311Packages.pip
     pkgs.gcc
