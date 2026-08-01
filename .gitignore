@@ -1,0 +1,11 @@
+*.gguf*
+node_modules/
+.venv/
+venv/
+*.zip
+*.tar
+*.gz
+.cache/
+__pycache__/
+.replit
+.replit-git/

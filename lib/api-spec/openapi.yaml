@@ -1,0 +1,209 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: miniapp
+    description: Telegram Mini App operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /miniapp/me:
+    get:
+      operationId: getMiniAppProfile
+      tags: [miniapp]
+      summary: Get the current Telegram Mini App user's profile, subscription, and boxes
+      description: Requires a valid Telegram WebApp initData string in the X-Telegram-Init-Data header
+      responses:
+        "200":
+          description: Profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MiniAppProfile"
+        "401":
+          description: Invalid or missing Telegram init data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /miniapp/demo-mode:
+    post:
+      operationId: setMiniAppDemoMode
+      tags: [miniapp]
+      summary: Flip the current user's trading mode between demo (virtual balance) and live (real exchange)
+      description: Requires a valid Telegram WebApp initData string in the X-Telegram-Init-Data header
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetMiniAppDemoModeRequest"
+      responses:
+        "200":
+          description: Updated demo status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MiniAppDemoStatus"
+        "401":
+          description: Invalid or missing Telegram init data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /miniapp/subscribe/check:
+    post:
+      operationId: checkMiniAppSubscription
+      tags: [miniapp]
+      summary: Force a check of the TRON chain for a qualifying subscription payment
+      description: Requires a valid Telegram WebApp initData string in the X-Telegram-Init-Data header
+      responses:
+        "200":
+          description: Updated subscription
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MiniAppSubscription"
+        "401":
+          description: Invalid or missing Telegram init data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+    MiniAppSubscription:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [pending, active, expired]
+        tronAddress:
+          type: string
+        planPriceUsdt:
+          type: string
+        subscriptionDays:
+          type: integer
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+        - status
+        - tronAddress
+        - planPriceUsdt
+        - subscriptionDays
+    MiniAppTargetBox:
+      type: object
+      properties:
+        id:
+          type: integer
+        purpose:
+          type: string
+        capital:
+          type: string
+        targetGoal:
+          type: string
+        realizedPnl:
+          type: string
+        leverageCap:
+          type: integer
+        status:
+          type: string
+        deadline:
+          type: string
+          format: date-time
+      required:
+        - id
+        - purpose
+        - capital
+        - targetGoal
+        - realizedPnl
+        - leverageCap
+        - status
+        - deadline
+    SetMiniAppDemoModeRequest:
+      type: object
+      properties:
+        demoMode:
+          type: boolean
+      required:
+        - demoMode
+    MiniAppDemoStatus:
+      type: object
+      properties:
+        demoMode:
+          type: boolean
+        demoBalance:
+          type: string
+        demoExhaustedAt:
+          type: string
+          format: date-time
+          nullable: true
+        reboundHours:
+          type: integer
+      required:
+        - demoMode
+        - demoBalance
+        - reboundHours
+    MiniAppProfile:
+      type: object
+      properties:
+        internalCode:
+          type: string
+        firstName:
+          type: string
+          nullable: true
+        isAdmin:
+          type: boolean
+        hasLinkedBybit:
+          type: boolean
+        subscription:
+          $ref: "#/components/schemas/MiniAppSubscription"
+        boxes:
+          type: array
+          items:
+            $ref: "#/components/schemas/MiniAppTargetBox"
+        demo:
+          $ref: "#/components/schemas/MiniAppDemoStatus"
+      required:
+        - internalCode
+        - isAdmin
+        - hasLinkedBybit
+        - subscription
+        - boxes
+        - demo
+

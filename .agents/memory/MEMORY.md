@@ -1,0 +1,28 @@
+- [DB rebuild requirement](db-rebuild.md) — must run `pnpm --filter @workspace/db exec tsc -b --force` after any schema change or drizzle push
+- [vLLM integration](vllm-integration.md) — vLLM is Tier 0 (Hermes-3-Llama-3.1-8B Safetensors + PagedAttention); Ollama kept as Tier 0.5 GGUF backup; Cloudflare Kimi K2.6 is Tier 1
+- [Cloudflare AI migration](cloudflare-ai-migration.md) — Kimi K2.6 is Tier 1; full 262k context; streaming via `/miniapp/chat/stream`; fallback chain: vLLM → Ollama → CF → OpenRouter → Gemini
+- [AI code proposals pipeline](ai-code-proposals.md) — AJIKE self-proposes code via DB; admin reviews in miniapp "Code" tab; approval writes files to disk
+- [Zod 3.25 fix](zod-compat.md) — api-zod generated file must use `import { z } from 'zod'` not `import * as zod`; drizzle-zod@0.8.3 requires zod ≥3.25 for zod/v4 subpath
+- [api-client-react exports](api-client-exports.md) — setTelegramInitDataGetter lives in custom-fetch.ts; must be re-exported from src/index.ts for Vite/TS to resolve it
+- [Spy dedup cooldown](spy-dedup.md) — 4-hour cooldown + same-headline check in scheduler; state stored in bot_settings (lastSpyHeadline, lastSpyAlertAt)
+- [Bot architecture](bot-arch.md) — all major features and command map for index.ts
+- [Alpha Swarm pipeline](alpha-swarm.md) — 6-agent overnight research: IDEA→FEAT→TEST→REGIME→VALID→FACTOR; runs 02:00 UTC; /alpha for admin on-demand; result cached in bot_settings.lastAlphaReport
+- [Multi-tier newsbroadcast](newsbroadcast-tiers.md) — FLASH (no cooldown, AI photo) / PRIORITY (10-min global + 30-min per-source, text) / ROUTINE (batched morning only); AJIKE writes specific directional read per event
+- [Polymarket wallet monitor](polymarket-wallet-monitor.md) — top 50 wallets via Gamma API; sweeps every 15 min; new bets ≥$50 trigger copy alerts with AJIKE read; /wallets command shows leaderboard
+- [Earnings calendar](earnings-calendar.md) — Yahoo Finance earnings; filters CRYPTO_MACRO_TICKERS; Sunday 20:00 UTC broadcast; /earnings on-demand; AJIKE Trade Watcher narration per event
+- [Grant free sub workflow](grant-sub.md) — /users admin command + grant_sub_<userId> callback; grantFreeSubscription stacks on existing expiry; requires derivationIndex=-1 as placeholder for admin-granted rows with no TRON address
+- [MiniApp URL setup](miniapp-url.md) — MINIAPP_URL env var drives miniAppButton(); must be set after deploy; BotFather /newapp + /setmenubutton needed
+- [Bybit geo-block](bybit-geo.md) — Replit's IP is blocked by Bybit public klines via CloudFront (403). Errors are caught and logged gracefully; does not crash the bot but spy protocol technical analysis degrades to null in hosted env.
+- [Conversation history persistence](convo-history.md) — Full history kept forever in DB (no pruning). Only the latest N pairs injected into the prompt window. Never delete rows from conversation_history table.
+- [Persona config file](persona-config.md) — AJIKE_PERSONA.md at api-server root parsed at runtime; 5-min cache; controls temperature, authorization, trading style, memory limits, spy intervals. Degrades gracefully to defaults if missing.
+- [Autonomous engine guards](autonomous-guards.md) — leverage must be Math.max(1, Math.round(box.leverageCap)) before any division; validate stopDistance > 0 and stopDistance/price > 0.0005 before sizing.
+- [Admin identity helper](admin-helper.md) — isAdminId() lives in src/lib/adminHelper.ts; import from there in routes, not inline in index.ts to avoid duplication.
+- [Mini app admin console](miniapp-admin.md) — /admin page (admin-only via isAdmin flag from profile API) at artifacts/ajike-miniapp/src/pages/admin.tsx; uses /api/miniapp/admin/* routes all gated by requireAdmin(). Chat page at /chat with full AI chat via /api/miniapp/chat.
+- [Exchange abstraction coverage](exchange-abstraction.md) — every user trading/balance/leverage call must route through getExchangeClient(), not direct bybit/client imports; grep for stragglers when adding features.
+- [Referral reward atomicity](referral-reward-atomicity.md) — claim the reward flag with a conditional UPDATE before granting; read-then-write allows double-grant races across concurrent activation checks.
+- [Multi-exchange credential safety](multi-exchange-credential-safety.md) — never auto-detect a provider by probing every provider's authenticated API with a LIVE credential; testnet-only, require explicit naming for live.
+- [Demo mode = real market, virtual money](demo-mode-design.md) — demo must reuse the exact live decision engine + real market data; never invent synthetic price action for demo P&L.
+- [Custodial HD wallet policy](custodial-wallet-policy.md) — per-user wallets are address-only for users; private keys derive in-memory on demand from master mnemonic and are never persisted, logged, or shown to anyone including the owner.
+- [Third-party broker automation redline](broker-automation-redline.md) — never build bot-detection bypass / hijacked-session automation for brokers (e.g. IQ Option, Pocket Option); ToS and fraud-adjacent risk.
+- [DataFlowReactor + MarketBrain](platforms-reactor.md) — 7-lane particle canvas replacing SyncMatrix; bybitTradeFeed + marketBrain feed live block-trades/liqs into AJIKE's chat context
+- [Neon SSL + dev boot fixes](neon-boot-fixes.md) — dev script must NOT start Ollama; Neon needs rejectUnauthorized:false; AI tier caching avoids 4s probe delay per call in hosted env

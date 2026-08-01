@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "AJIKE Mini App"
+version = "1.0.0"
+id = "artifacts/ajike-miniapp"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23462
+
+[services.development]
+run = "pnpm --filter @workspace/ajike-miniapp run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/ajike-miniapp", "run", "build" ]
+publicDir = "artifacts/ajike-miniapp/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23462"
+BASE_PATH = "/"

@@ -1,0 +1,41 @@
+##############################################################################
+# AJIKE Cloudflare Worker — Permanent Telegram Webhook Endpoint
+#
+# This Worker is the PERMANENT public face of AJIKE.
+# It never sleeps, costs nothing on the free tier, and survives any backend outage.
+#
+# Architecture:
+#   Telegram → CF Worker (always up) → Docker Bot Backend (handles the logic)
+#                                    ↘ CF Workers AI emergency fallback (if backend down)
+#
+# Deploy:
+#   cd cloudflare-worker
+#   pnpm install
+#   npx wrangler secret put TELEGRAM_BOT_TOKEN
+#   npx wrangler secret put BOT_BACKEND_URL        # your Docker host URL
+#   npx wrangler secret put AJIKE_EMERGENCY_KEY    # any random string, used to auth worker→backend calls
+#   npx wrangler deploy
+#
+# After deploying:
+#   npx wrangler tail                              # stream live logs
+##############################################################################
+
+name            = "ajike-bot"
+main            = "src/index.ts"
+compatibility_date = "2024-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+# CF Workers AI binding — emergency fallback brain when Docker backend is down
+[ai]
+binding = "AI"
+
+# KV namespace — stores emergency message queue + session state
+# Create with: npx wrangler kv namespace create AJIKE_KV
+[[kv_namespaces]]
+binding = "KV"
+id      = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+
+[vars]
+# Non-secret config
+BACKEND_TIMEOUT_MS = "8000"
+EMERGENCY_MODEL    = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
