@@ -10,7 +10,7 @@ LLAMA_DIR="$HOME/workspace/llama.cpp"
 BUILD_BIN="$LLAMA_DIR/build/bin"
 PORT=11434   # internal port — Node.js owns 8080
 
-MODEL_NAME="dolphin-2.9.3-mistral-7b-32k-Q3_K_L.gguf"
+MODEL_NAME="dolphin-2.9.3-mistral-7B-32k-Q3_K_L.gguf"
 MODEL_PATH="$BUILD_BIN/$MODEL_NAME"
 SERVER_BIN="$BUILD_BIN/llama-server"
 
@@ -24,7 +24,7 @@ if [ "$MODE" = "start" ]; then
 
   cd "$BUILD_BIN"
   "$SERVER_BIN" -m "$MODEL_NAME" --host 127.0.0.1 --port $PORT \
-    -c 16384 -t $CORES --flash-attn \
+    -c 16384 -t $CORES --flash-attn on \
     --temp 0.4 --top-p 0.85 --top-k 40 --repeat-penalty 1.1 &
 
   echo "Server launching in background → http://127.0.0.1:$PORT"
@@ -88,4 +88,3 @@ else
   echo "⚠️  Server still loading..."
 fi
 echo "To restart later: bash setup-llama.sh start"
-
