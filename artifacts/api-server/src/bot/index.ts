@@ -1358,20 +1358,16 @@ Active orders: ${status.active.join(", ") || "none"}
 
   // ── /start ──────────────────────────────────────────────────────────────────
   bot.command("start", async (ctx) => {
-    // ── Auto-create sovereign wallet for new user ──────────────────────────
-    try {
-      const uid = ctx.from?.id;
-      if (uid) {
-        const dbUser = await getOrCreateUser(ctx as any);
-        if ((dbUser as any)?.user?.id ?? (dbUser as any)?.id) {
-          const walletMsg = await generateWalletOnboardingMessage((dbUser as any)?.user?.id ?? (dbUser as any)?.id ?? 0, ctx.from?.first_name ?? "friend");
-          await ctx.reply(String(walletMsg), { parse_mode: "Markdown" });
-          return;  // wallet message IS the welcome message
-        }
-      }
-    } catch { /* continue with normal start flow */ }
     if (!ctx.from) return;
     const { user, isNew } = await getOrCreateUser(ctx.from.id, ctx.from.username, ctx.from.first_name);
+    // Generate sovereign wallet message for new users
+    if (isNew) {
+      try {
+        const walletMsg = await generateWalletOnboardingMessage(user.id, ctx.from.first_name ?? "friend");
+        await ctx.reply(String(walletMsg), { parse_mode: "Markdown" });
+        return;
+      } catch { /* fall through to normal welcome */ }
+    }
     const name = ctx.from.first_name ? `, ${ctx.from.first_name}` : "";
     const creator = isAdminId(ctx.from.id);
     const config = readPersonaConfig();

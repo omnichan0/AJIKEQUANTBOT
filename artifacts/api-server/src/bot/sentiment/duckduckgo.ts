@@ -45,7 +45,7 @@ async function ddgSearch(query: string, limit: number): Promise<SentimentSnippet
     });
     return results;
   } catch (err) {
-    logger.warn({ err, query }, "[DDG] Scrape error");
+    logger.debug({ query, msg: (err as any)?.message?.slice(0,60) }, "[DDG] Scrape error (network)");
     return [];
   }
 }

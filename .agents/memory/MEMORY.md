@@ -26,3 +26,4 @@
 - [Third-party broker automation redline](broker-automation-redline.md) — never build bot-detection bypass / hijacked-session automation for brokers (e.g. IQ Option, Pocket Option); ToS and fraud-adjacent risk.
 - [DataFlowReactor + MarketBrain](platforms-reactor.md) — 7-lane particle canvas replacing SyncMatrix; bybitTradeFeed + marketBrain feed live block-trades/liqs into AJIKE's chat context
 - [Neon SSL + dev boot fixes](neon-boot-fixes.md) — dev script must NOT start Ollama; Neon needs rejectUnauthorized:false; AI tier caching avoids 4s probe delay per call in hosted env
+- [llama.cpp boot + port layout](llama-boot-port.md) — cmake binary at build/bin/llama-server; runs on 11434; Node on PORT(8080); LLAMA_HOST exported by start-production.sh

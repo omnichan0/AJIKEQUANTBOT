@@ -108,14 +108,14 @@ function startFuturesFeed(symbols: string[]): void {
     });
 
     _futureFeed.on("error", (err: Error) => {
-      logger.warn({ err: err.message }, "[Binance] Futures WS error");
+      logger.debug({ err: err.message }, "[Binance] Futures WS error");
     });
 
     _futureFeed.on("close", () => {
       feedStatus.futures.connected = false;
       feedStatus.futures.reconnects++;
       const delay = Math.min(30_000, 1_000 * feedStatus.futures.reconnects);
-      logger.warn({ delay }, "[Binance] Futures feed disconnected — reconnecting");
+      logger.debug({ delay }, "[Binance] Futures feed disconnected — reconnecting");
       setTimeout(connect, delay);
     });
   }
@@ -148,14 +148,14 @@ function startSpotFeed(symbols: string[]): void {
     });
 
     _spotFeed.on("error", (err: Error) => {
-      logger.warn({ err: err.message }, "[Binance] Spot WS error");
+      logger.debug({ err: err.message }, "[Binance] Spot WS error");
     });
 
     _spotFeed.on("close", () => {
       feedStatus.spot.connected = false;
       feedStatus.spot.reconnects++;
       const delay = Math.min(30_000, 1_000 * feedStatus.spot.reconnects);
-      logger.warn({ delay }, "[Binance] Spot feed disconnected — reconnecting");
+      logger.debug({ delay }, "[Binance] Spot feed disconnected — reconnecting");
       setTimeout(connect, delay);
     });
   }

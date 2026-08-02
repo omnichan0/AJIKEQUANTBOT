@@ -55993,7 +55993,7 @@ async function ddgSearch(query, limit) {
     });
     return results;
   } catch (err) {
-    logger.warn({ err, query }, "[DDG] Scrape error");
+    logger.debug({ query, msg: err?.message?.slice(0, 60) }, "[DDG] Scrape error (network)");
     return [];
   }
 }
@@ -72611,13 +72611,13 @@ function startFuturesFeed(symbols) {
       }
     });
     _futureFeed.on("error", (err) => {
-      logger.warn({ err: err.message }, "[Binance] Futures WS error");
+      logger.debug({ err: err.message }, "[Binance] Futures WS error");
     });
     _futureFeed.on("close", () => {
       feedStatus2.futures.connected = false;
       feedStatus2.futures.reconnects++;
       const delay = Math.min(3e4, 1e3 * feedStatus2.futures.reconnects);
-      logger.warn({ delay }, "[Binance] Futures feed disconnected \u2014 reconnecting");
+      logger.debug({ delay }, "[Binance] Futures feed disconnected \u2014 reconnecting");
       setTimeout(connect3, delay);
     });
   }
@@ -72648,13 +72648,13 @@ function startSpotFeed(symbols) {
       }
     });
     _spotFeed.on("error", (err) => {
-      logger.warn({ err: err.message }, "[Binance] Spot WS error");
+      logger.debug({ err: err.message }, "[Binance] Spot WS error");
     });
     _spotFeed.on("close", () => {
       feedStatus2.spot.connected = false;
       feedStatus2.spot.reconnects++;
       const delay = Math.min(3e4, 1e3 * feedStatus2.spot.reconnects);
-      logger.warn({ delay }, "[Binance] Spot feed disconnected \u2014 reconnecting");
+      logger.debug({ delay }, "[Binance] Spot feed disconnected \u2014 reconnecting");
       setTimeout(connect3, delay);
     });
   }
@@ -73315,7 +73315,7 @@ var init_heartbeat = __esm({
           if (binanceSilentMs > 5e3) {
             logger.warn({ binanceSilentMs }, "[Heartbeat] \u26A0\uFE0F Binance feed silent \u2014 reconnect in progress");
           }
-        }, 100);
+        }, 3e4);
         logger.info(
           "[Heartbeat] \u2764\uFE0F AJIKE Live Heartbeat online \u2014 Bybit + Binance dual-source, always live, no fallbacks"
         );
@@ -73924,7 +73924,7 @@ async function getGdeltNews(query, limit = 10, timespan = "15min") {
       signal: AbortSignal.timeout(8e3)
     });
     if (!res.ok) {
-      logger.warn({ status: res.status, query }, "[GDELT] Request failed");
+      logger.debug({ status: res.status, query }, "[GDELT] Request failed");
       return [];
     }
     const data = await res.json();
@@ -73934,7 +73934,7 @@ async function getGdeltNews(query, limit = 10, timespan = "15min") {
       url: a2.url ?? ""
     }));
   } catch (err) {
-    logger.warn({ err, query }, "[GDELT] Fetch error");
+    logger.debug({ query, msg: err?.message?.slice(0, 60) }, "[GDELT] Fetch error (network)");
     return [];
   }
 }
@@ -96105,20 +96105,16 @@ ${message}`, { parse_mode: "Markdown" });
     }
   });
   bot.command("start", async (ctx) => {
-    try {
-      const uid = ctx.from?.id;
-      if (uid) {
-        const dbUser = await getOrCreateUser(ctx);
-        if (dbUser?.user?.id ?? dbUser?.id) {
-          const walletMsg = await generateWalletOnboardingMessage(dbUser?.user?.id ?? dbUser?.id ?? 0, ctx.from?.first_name ?? "friend");
-          await ctx.reply(String(walletMsg), { parse_mode: "Markdown" });
-          return;
-        }
-      }
-    } catch {
-    }
     if (!ctx.from) return;
     const { user, isNew: isNew2 } = await getOrCreateUser(ctx.from.id, ctx.from.username, ctx.from.first_name);
+    if (isNew2) {
+      try {
+        const walletMsg = await generateWalletOnboardingMessage(user.id, ctx.from.first_name ?? "friend");
+        await ctx.reply(String(walletMsg), { parse_mode: "Markdown" });
+        return;
+      } catch {
+      }
+    }
     const name = ctx.from.first_name ? `, ${ctx.from.first_name}` : "";
     const creator = isAdminId2(ctx.from.id);
     const config2 = readPersonaConfig();

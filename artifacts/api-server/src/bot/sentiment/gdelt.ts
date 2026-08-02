@@ -52,7 +52,7 @@ export async function getGdeltNews(
     });
 
     if (!res.ok) {
-      logger.warn({ status: res.status, query }, "[GDELT] Request failed");
+      logger.debug({ status: res.status, query }, "[GDELT] Request failed");
       return [];
     }
 
@@ -63,7 +63,7 @@ export async function getGdeltNews(
       url: a.url ?? "",
     }));
   } catch (err) {
-    logger.warn({ err, query }, "[GDELT] Fetch error");
+    logger.debug({ query, msg: (err as any)?.message?.slice(0,60) }, "[GDELT] Fetch error (network)");
     return [];
   }
 }

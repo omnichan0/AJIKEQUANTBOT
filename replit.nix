@@ -1,5 +1,6 @@
 { pkgs }: {
   deps = [
+    pkgs.screen
     pkgs.aria2
     pkgs.python3
     pkgs.python311Packages.pip

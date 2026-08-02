@@ -100,11 +100,10 @@ class HeartbeatEngine extends EventEmitter {
       this._fire(tick.symbol, tick.price, "binance");
     });
 
-    // ── Watchdog (100ms) ─────────────────────────────────────────────────────
-    // This is NOT a heartbeat fallback. It ONLY monitors feed health.
-    // If either feed has been silent > 5 seconds, it logs a warning.
+    // ── Watchdog (60s) ───────────────────────────────────────────────────────
+    // Monitors feed health. Logs once per minute (not per poll) to avoid log
+    // spam when WebSocket feeds are geo-restricted in the hosting environment.
     // Feed reconnection is handled by bybitFastFeed.ts and binanceFeed.ts.
-    // The watchdog never fires a beat — it only watches.
     this.watchdogTimer = setInterval(() => {
       const now = Date.now();
       const bybitSilentMs   = now - this.lastBybitTickMs;
@@ -116,7 +115,7 @@ class HeartbeatEngine extends EventEmitter {
       if (binanceSilentMs > 5_000) {
         logger.warn({ binanceSilentMs }, "[Heartbeat] ⚠️ Binance feed silent — reconnect in progress");
       }
-    }, 100);
+    }, 30_000);
 
     logger.info(
       "[Heartbeat] ❤️ AJIKE Live Heartbeat online — Bybit + Binance dual-source, always live, no fallbacks"
